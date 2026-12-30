@@ -177,6 +177,17 @@ export interface Workspace {
   largeTextDefault: boolean;
   demoSeeded: boolean;
   autoRestockBudget?: number;
+  businessType?: string;
+  establishedYear?: string;
+  businessPhone?: string;
+  businessEmail?: string;
+  businessCity?: string;
+  businessAddress?: string;
+  nibOrLegal?: string;
+  ownerName?: string;
+  ownerTitle?: string;
+  ownerPhone?: string;
+  ownerEmail?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

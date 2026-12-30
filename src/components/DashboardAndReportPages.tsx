@@ -1001,6 +1001,67 @@ export function PengaturanPage({
             className="h-5 w-5 accent-[#9AA6C0]"
           />
         </label>
+
+        {(workspace?.businessType || workspace?.ownerName || workspace?.businessAddress) && (
+          <div className="border-t border-white/10 pt-4 grid gap-5 sm:grid-cols-2 text-xs">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#9AA6C0]">
+                {t('Informasi Perusahaan', 'Company Information')}
+              </p>
+              {workspace.businessType && (
+                <p className="text-[var(--ink-secondary)]">
+                  {t('Jenis usaha', 'Business type')}: <strong className="text-white">{workspace.businessType}</strong>
+                  {workspace.establishedYear ? ` · ${t('Sejak', 'Est.')} ${workspace.establishedYear}` : ''}
+                </p>
+              )}
+              {workspace.businessPhone && (
+                <p className="text-[var(--ink-secondary)] tabular-nums">
+                  {t('Telepon / WA', 'Phone / WA')}: <strong className="text-white">{workspace.businessPhone}</strong>
+                </p>
+              )}
+              {workspace.businessEmail && (
+                <p className="text-[var(--ink-secondary)]">
+                  {t('Email usaha', 'Business email')}: <strong className="text-white">{workspace.businessEmail}</strong>
+                </p>
+              )}
+              {(workspace.businessAddress || workspace.businessCity) && (
+                <p className="text-[var(--ink-secondary)] leading-relaxed">
+                  {t('Alamat', 'Address')}:{' '}
+                  <strong className="text-white">
+                    {[workspace.businessAddress, workspace.businessCity].filter(Boolean).join(', ')}
+                  </strong>
+                </p>
+              )}
+              {workspace.nibOrLegal && (
+                <p className="text-[var(--ink-secondary)] tabular-nums">
+                  {t('NIB / Izin Usaha', 'Permit / NIB')}: <strong className="text-white">{workspace.nibOrLegal}</strong>
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#9AA6C0]">
+                {t('Informasi Pemilik', 'Owner Information')}
+              </p>
+              {workspace.ownerName && (
+                <p className="text-[var(--ink-secondary)]">
+                  {t('Nama pemilik', 'Owner name')}: <strong className="text-white">{workspace.ownerName}</strong>
+                  {workspace.ownerTitle ? ` · ${workspace.ownerTitle}` : ''}
+                </p>
+              )}
+              {workspace.ownerPhone && (
+                <p className="text-[var(--ink-secondary)] tabular-nums">
+                  {t('HP / WA pemilik', 'Owner phone / WA')}: <strong className="text-white">{workspace.ownerPhone}</strong>
+                </p>
+              )}
+              {workspace.ownerEmail && (
+                <p className="text-[var(--ink-secondary)]">
+                  {t('Email pemilik', 'Owner email')}: <strong className="text-white">{workspace.ownerEmail}</strong>
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </SpotlightCard>
 
       <ScrollReveal>
@@ -1045,6 +1106,14 @@ export function PengaturanPage({
               <RotateCcw className="h-4 w-4" />
               {t('Kosongkan Data', 'Clear Simulation Data')}
             </SpringButton>
+            <a
+              href="/api/export/zip?includeMedia=1"
+              download="laris-ui-ux-ipb.zip"
+              className="btn-glass inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/[0.12] whitespace-nowrap"
+            >
+              <Download className="h-4 w-4" />
+              {t('Unduh ZIP Proyek', 'Download Project ZIP')}
+            </a>
           </div>
         </SpotlightCard>
       </ScrollReveal>

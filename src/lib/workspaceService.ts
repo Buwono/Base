@@ -239,6 +239,91 @@ export async function registerSimulationUser(params: {
   return profile;
 }
 
+export interface NewBusinessPayload {
+  businessName: string;
+  businessType: string;
+  establishedYear?: string;
+  businessPhone: string;
+  businessEmail?: string;
+  businessCity: string;
+  businessAddress: string;
+  nibOrLegal?: string;
+  ownerName: string;
+  ownerTitle: string;
+  ownerPhone: string;
+  ownerEmail: string;
+  loadSampleData?: boolean;
+}
+
+export async function registerNewBusiness(payload: NewBusinessPayload): Promise<UserProfile> {
+  const cleanBiz = payload.businessName.trim().slice(0, 100);
+  const cleanOwner = payload.ownerName.trim().slice(0, 120);
+  const wsId = slugifyId(cleanBiz, DEFAULT_WS_ID);
+  const uid = `sim-owner-${slugifyId(cleanOwner, 'pemilik').slice(0, 20)}`;
+  const nowIso = new Date().toISOString();
+
+  const workspace: Workspace = {
+    id: wsId,
+    businessName: cleanBiz,
+    ownerUid: uid,
+    largeTextDefault: false,
+    demoSeeded: false,
+    autoRestockBudget: 750_000,
+    businessType: payload.businessType.trim().slice(0, 60),
+    establishedYear: (payload.establishedYear || '').trim().slice(0, 10),
+    businessPhone: payload.businessPhone.trim().slice(0, 30),
+    businessEmail: (payload.businessEmail || '').trim().slice(0, 120),
+    businessCity: payload.businessCity.trim().slice(0, 80),
+    businessAddress: payload.businessAddress.trim().slice(0, 240),
+    nibOrLegal: (payload.nibOrLegal || '').trim().slice(0, 60),
+    ownerName: cleanOwner,
+    ownerTitle: payload.ownerTitle.trim().slice(0, 60),
+    ownerPhone: payload.ownerPhone.trim().slice(0, 30),
+    ownerEmail: payload.ownerEmail.trim().slice(0, 120),
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+
+  const profile: UserProfile = {
+    uid,
+    email: payload.ownerEmail.trim().slice(0, 120) || `${slugifyId(cleanOwner, 'owner')}@simulasi.laris`,
+    displayName: cleanOwner,
+    photoURL: '',
+    role: 'owner',
+    workspaceId: wsId,
+    isDemoMode: false,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+
+  const memberEntry: WorkspaceMember = {
+    uid,
+    displayName: cleanOwner,
+    role: 'owner',
+    joinedAt: nowIso,
+  };
+
+  const freshStore = emptyWorkspaceData(workspace, [memberEntry]);
+  freshStore.activities = pushActivity(freshStore, {
+    category: 'sistem',
+    title: `Usaha baru terdaftar: ${cleanBiz}`,
+    detail: `${payload.businessType} · Kota ${payload.businessCity} · Pemilik: ${cleanOwner}.`,
+    actorName: cleanOwner,
+    actorUid: uid,
+  });
+
+  writeRawStore(freshStore);
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(profile));
+  }
+
+  if (payload.loadSampleData) {
+    await seedInitialWorkspaceData(wsId, uid, cleanOwner);
+  }
+
+  return profile;
+}
+
 const DEMO_NAMES: Record<RoleId, string> = {
   owner: 'Tamu Owner (Demo)',
   logistik: 'Staf Logistik (Demo)',

@@ -1,7 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import JSZip from 'jszip';
 import { createServer as createViteServer } from 'vite';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -379,6 +381,151 @@ app.post('/api/svg/generate', async (req, res) => {
     const message = err instanceof Error ? err.message : 'Gagal menghubungi layanan pembuat SVG.';
     res.status(500).json({ error: message });
   }
+});
+
+// --- Project File Export API (read-only allowlisted workspace files) ---
+const EXPORT_EXCLUDED_DIRS = new Set(['node_modules', 'dist', '.git', '.aistudio', '.cache']);
+const EXPORT_MEDIA_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp4', '.webm', '.mov']);
+
+const EXPORT_MIME_MAP: Record<string, string> = {
+  '.ts': 'text/plain; charset=utf-8',
+  '.tsx': 'text/plain; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.jsx': 'text/plain; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.lock': 'text/plain; charset=utf-8',
+  '.example': 'text/plain; charset=utf-8',
+};
+
+interface ExportFileEntry {
+  path: string;
+  absPath: string;
+  size: number;
+  mimeType: string;
+  isMedia: boolean;
+}
+
+function isExcludedExportFile(fileName: string): boolean {
+  const lower = fileName.toLowerCase();
+  if (lower === '.env') return true;
+  if (lower.startsWith('.env.') && lower !== '.env.example') return true;
+  if (lower.endsWith('.log') || lower.endsWith('.pem') || lower.endsWith('.key') || lower.endsWith('.zip')) return true;
+  if (lower === 'firebase-applet-config.json') return true;
+  if (lower.startsWith('service-account') && lower.endsWith('.json')) return true;
+  if (lower === '.ds_store') return true;
+  return false;
+}
+
+function collectExportFiles(rootDir: string, includeMedia: boolean): ExportFileEntry[] {
+  const entries: ExportFileEntry[] = [];
+  const resolvedRoot = path.resolve(rootDir);
+
+  function walk(currentDir: string) {
+    let dirItems: fs.Dirent[];
+    try {
+      dirItems = fs.readdirSync(currentDir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const item of dirItems) {
+      if (item.isSymbolicLink()) continue;
+      const fullPath = path.join(currentDir, item.name);
+      if (item.isDirectory()) {
+        if (EXPORT_EXCLUDED_DIRS.has(item.name)) continue;
+        walk(fullPath);
+      } else if (item.isFile()) {
+        if (isExcludedExportFile(item.name)) continue;
+        const resolvedFull = path.resolve(fullPath);
+        if (!resolvedFull.startsWith(resolvedRoot + path.sep)) continue;
+        let stat: fs.Stats;
+        try {
+          stat = fs.statSync(resolvedFull);
+        } catch {
+          continue;
+        }
+        const relPosix = path.relative(resolvedRoot, resolvedFull).split(path.sep).join('/');
+        const ext = path.extname(item.name).toLowerCase();
+        const isMedia = EXPORT_MEDIA_EXTS.has(ext);
+        if (!includeMedia && isMedia) continue;
+        entries.push({
+          path: relPosix,
+          absPath: resolvedFull,
+          size: stat.size,
+          mimeType: EXPORT_MIME_MAP[ext] || 'application/octet-stream',
+          isMedia,
+        });
+      }
+    }
+  }
+
+  walk(resolvedRoot);
+  entries.sort((a, b) => a.path.localeCompare(b.path));
+  return entries;
+}
+
+app.get('/api/export/manifest', (req, res) => {
+  const includeMedia = req.query.includeMedia !== '0';
+  const files = collectExportFiles(__dirname, includeMedia);
+  const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+  res.json({
+    totalFiles: files.length,
+    totalBytes,
+    includeMedia,
+    files: files.map((f) => ({
+      path: f.path,
+      size: f.size,
+      mimeType: f.mimeType,
+      isMedia: f.isMedia,
+    })),
+  });
+});
+
+app.get('/api/export/zip', async (req, res) => {
+  try {
+    const includeMedia = req.query.includeMedia !== '0';
+    const files = collectExportFiles(__dirname, includeMedia);
+    const zip = new JSZip();
+    for (const file of files) {
+      const content = fs.readFileSync(file.absPath);
+      zip.file(file.path, content, {
+        compression: file.isMedia ? 'STORE' : 'DEFLATE',
+        compressionOptions: file.isMedia ? undefined : { level: 5 },
+      });
+    }
+    const buffer = await zip.generateAsync({ type: 'nodebuffer' });
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="laris-ui-ux-ipb.zip"');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(buffer);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Gagal membuat arsip ZIP.';
+    res.status(500).json({ error: message });
+  }
+});
+
+app.get('/api/export/design-md', (_req, res) => {
+  const filePath = path.join(__dirname, 'DESIGN.md');
+  if (!fs.existsSync(filePath)) {
+    res.status(404).json({ error: 'File DESIGN.md tidak ditemukan.' });
+    return;
+  }
+  res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="DESIGN.md"');
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(filePath);
 });
 
 async function startServer() {

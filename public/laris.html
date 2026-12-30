@@ -526,6 +526,106 @@
     .carousel-controls .btn-coral, .hero-cta .btn-coral, .bottom-content .btn-coral, .bottom-content .btn-glass {
       border-radius: 999px;
     }
+
+    /* --- Floating Role-Aware Local Assistant --- */
+    .laris-chat-root {
+      position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 90;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 0.7rem;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .laris-chat-fab {
+      min-height: 48px; padding: 0.65rem 1rem; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(28,31,46,0.92); backdrop-filter: blur(18px);
+      color: #fff; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.5);
+      transition: transform 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+    .laris-chat-fab:hover { background: rgba(38,42,61,0.96); }
+    .laris-chat-fab:active { transform: scale(0.97); }
+    .laris-chat-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      background: #E85D2A; color: #fff; font-size: 0.68rem; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .laris-chat-panel {
+      width: min(392px, calc(100vw - 2rem));
+      height: min(540px, calc(100dvh - 6rem));
+      border-radius: 24px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(22,24,36,0.94); backdrop-filter: blur(22px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.58);
+      display: none; flex-direction: column; overflow: hidden;
+      transform-origin: bottom right;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .laris-chat-panel.open { display: flex; }
+    .laris-chat-head {
+      padding: 0.85rem 1rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; flex-direction: column; gap: 0.65rem;
+    }
+    .laris-chat-head-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .laris-chat-title { font-size: 0.88rem; font-weight: 800; color: #fff; margin: 0; }
+    .laris-chat-sub { font-size: 0.68rem; color: var(--ink-muted); margin-top: 0.1rem; }
+    .laris-chat-icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 0; background: transparent;
+      color: var(--ink-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .laris-chat-icon-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .laris-chat-roles {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem;
+      padding: 0.2rem; border-radius: 11px; background: rgba(255,255,255,0.05);
+    }
+    .laris-chat-role-btn {
+      border: 0; border-radius: 8px; background: transparent; color: var(--ink-secondary);
+      font-size: 0.68rem; font-weight: 700; padding: 0.4rem 0.25rem; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .laris-chat-role-btn.active { background: rgba(255,255,255,0.16); color: #fff; }
+    .laris-chat-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 0.9rem;
+      display: flex; flex-direction: column; gap: 0.65rem;
+    }
+    .laris-msg { display: flex; flex-direction: column; max-width: 88%; }
+    .laris-msg.user { align-self: flex-end; align-items: flex-end; }
+    .laris-msg.assistant { align-self: flex-start; align-items: flex-start; }
+    .laris-msg-bubble {
+      padding: 0.62rem 0.82rem; border-radius: 16px; font-size: 0.79rem; line-height: 1.5;
+      white-space: pre-line; font-variant-numeric: tabular-nums;
+    }
+    .laris-msg.user .laris-msg-bubble { background: #E85D2A; color: #fff; border-bottom-right-radius: 6px; font-weight: 500; }
+    .laris-msg.assistant .laris-msg-bubble {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+      color: #EEF3FA; border-bottom-left-radius: 6px;
+    }
+    .laris-msg-meta { font-size: 0.62rem; color: var(--ink-muted); margin-top: 0.2rem; padding: 0 0.25rem; font-variant-numeric: tabular-nums; }
+    .laris-chat-foot {
+      border-top: 1px solid rgba(255,255,255,0.1); background: rgba(17,19,29,0.72);
+      padding: 0.65rem 0.8rem 0.75rem; display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .laris-chat-chips { display: flex; gap: 0.35rem; overflow-x: auto; padding-bottom: 0.15rem; }
+    .laris-chat-chip {
+      flex-shrink: 0; white-space: nowrap; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06);
+      color: #D6DEEE; font-size: 0.69rem; font-weight: 600; padding: 0.38rem 0.62rem; cursor: pointer;
+    }
+    .laris-chat-chip:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .laris-chat-form { display: flex; align-items: center; gap: 0.45rem; }
+    .laris-chat-inp {
+      flex: 1; min-width: 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: #fff; font-size: 0.78rem; padding: 0.58rem 0.78rem; outline: none;
+    }
+    .laris-chat-inp::placeholder { color: var(--ink-muted); }
+    .laris-chat-send {
+      width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; border: 0;
+      background: #E85D2A; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.9rem;
+    }
+    .laris-chat-send:disabled { opacity: 0.45; cursor: not-allowed; }
+    @media print { .laris-chat-root { display: none !important; } }
+    @media (max-width: 560px) { .laris-chat-fab-lbl { display: none; } .laris-chat-root { right: 0.85rem; bottom: 0.85rem; } }
   </style>
 </head>
 <body>
@@ -894,6 +994,42 @@
   </footer>
 
   <div class="toast" id="toast"></div>
+  <div class="laris-chat-root" id="larisChatRoot">
+    <section class="laris-chat-panel" id="larisChatPanel" role="dialog" aria-label="Asisten Laris">
+      <div class="laris-chat-head">
+        <div class="laris-chat-head-top">
+          <div style="min-width:0;">
+            <h3 class="laris-chat-title" id="larisChatTitle">Asisten Pemilik</h3>
+            <p class="laris-chat-sub" id="larisChatSub">Pemilik Usaha &middot; Simulasi Lokal</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.2rem;">
+            <button type="button" class="laris-chat-icon-btn" id="larisChatClear" title="Hapus riwayat chat" aria-label="Hapus riwayat chat">&#128465;</button>
+            <button type="button" class="laris-chat-icon-btn" id="larisChatClose" title="Tutup" aria-label="Tutup">&times;</button>
+          </div>
+        </div>
+        <div class="laris-chat-roles" id="larisChatRoles">
+          <button type="button" class="laris-chat-role-btn active" data-chat-role="owner">Pemilik</button>
+          <button type="button" class="laris-chat-role-btn" data-chat-role="logistik">Logistik</button>
+          <button type="button" class="laris-chat-role-btn" data-chat-role="marketing">Pemasaran</button>
+          <button type="button" class="laris-chat-role-btn" data-chat-role="kasir">Kasir</button>
+        </div>
+      </div>
+      <div class="laris-chat-body" id="larisChatBody"></div>
+      <div class="laris-chat-foot">
+        <div class="laris-chat-chips" id="larisChatChips"></div>
+        <form class="laris-chat-form" id="larisChatForm">
+          <input class="laris-chat-inp" id="larisChatInput" maxlength="240" placeholder="Tanya stok, Omzet, Utang Usaha, keranjang..." />
+          <button type="submit" class="laris-chat-send" id="larisChatSend" aria-label="Kirim">&#10148;</button>
+        </form>
+      </div>
+    </section>
+    <button type="button" class="laris-chat-fab" id="larisChatFab" aria-expanded="false" aria-label="Tanya Asisten">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4A261" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="laris-chat-fab-lbl" id="larisChatFabLbl">Tanya Asisten</span>
+      <span class="laris-chat-badge" id="larisChatBadge" style="display:none;">0</span>
+    </button>
+  </div>
+
 
   <script>
     // Header scroll state + 4-Layer Parallax Scroll Depth
@@ -1338,6 +1474,238 @@
     };
     window.setLarisLang = (lang) => applyLang(lang, true);
     applyLang(currentLang, false);
+
+
+    // --- Floating Role-Aware Local Assistant (100% offline simulation) ---
+    (function () {
+      const CHAT_PREFIX = 'laris_html_chat_v1_';
+      const ROLE_ORDER = ['owner', 'logistik', 'marketing', 'kasir'];
+      const DEMO_STATE = {
+        revenue7d: 4820000,
+        grossProfit7d: 2690000,
+        topMenu: 'Paket Makan Siang (+18)',
+        slowMenu: 'Cokelat Susu',
+        utangUsaha: 420000,
+        invCash: 850000,
+        invCredit: 420000,
+        journalTotal: 1270000,
+        criticalStock: [
+          { id: 'Susu UHT Full Cream', en: 'UHT Full Cream Milk', qty: '2 liter (min 5 liter · ~1.5 hari)' },
+          { id: 'Biji Kopi Arabika', en: 'Arabica Coffee Beans', qty: '1.2 kg (min 3 kg · ~2 hari)' },
+        ],
+        expiring: [
+          { id: 'Roti Tawar Brioche', en: 'Brioche Bread', qty: '6 pcs · kedaluwarsa 2 hari lagi' },
+        ],
+        pendingPo: 2,
+      };
+      const ROLE_META = {
+        id: {
+          owner: { short: 'Pemilik', title: 'Asisten Pemilik', sub: 'Pemilik Usaha · Simulasi Lokal' },
+          logistik: { short: 'Logistik', title: 'Asisten Logistik', sub: 'Stok & Pembelian · Simulasi Lokal' },
+          marketing: { short: 'Pemasaran', title: 'Asisten Pemasaran', sub: 'Promo & Konten · Simulasi Lokal' },
+          kasir: { short: 'Kasir', title: 'Asisten Kasir', sub: 'Transaksi Depan · Simulasi Lokal' },
+          fab: 'Tanya Asisten', fabClose: 'Tutup Asisten', you: 'Anda', bot: 'Asisten',
+          ph: 'Tanya stok, Omzet, Utang Usaha, keranjang...',
+          prompts: {
+            owner: ['Ringkasan 7 hari', 'Stok kritis apa?', 'Utang Usaha & jurnal', 'Menu paling naik'],
+            logistik: ['Bahan perlu restok', 'Hampir kedaluwarsa', 'Jurnal SAK EMKM', 'Status draf PO'],
+            marketing: ['Ide promo cepat', 'Menu kurang laris', 'Contoh caption promo', 'Poster SVG'],
+            kasir: ['Cek keranjang sekarang', 'Daftar harga menu', 'Tips transaksi cepat', 'Mode offline'],
+          },
+        },
+        en: {
+          owner: { short: 'Owner', title: 'Owner Assistant', sub: 'Business Owner · Local Simulation' },
+          logistik: { short: 'Inventory', title: 'Inventory Assistant', sub: 'Stock & Purchasing · Local Simulation' },
+          marketing: { short: 'Marketing', title: 'Marketing Assistant', sub: 'Promos & Content · Local Simulation' },
+          kasir: { short: 'Cashier', title: 'Cashier Assistant', sub: 'Front-Desk Sales · Local Simulation' },
+          fab: 'Ask Assistant', fabClose: 'Close Assistant', you: 'You', bot: 'Assistant',
+          ph: 'Ask about stock, Omzet, payable, cart...',
+          prompts: {
+            owner: ['7-day summary', 'Critical stock?', 'Payable & journal', 'Top rising menu'],
+            logistik: ['Items to restock', 'Expiring soon', 'SAK EMKM journal', 'PO draft status'],
+            marketing: ['Quick promo ideas', 'Slowest menu', 'Sample promo caption', 'SVG poster'],
+            kasir: ['Check active cart', 'Menu price list', 'Fast checkout tips', 'Offline mode'],
+          },
+        },
+      };
+      let activeRole = 'owner';
+      let chatOpen = false;
+      const nowTime = () => new Date().toLocaleTimeString(currentLang === 'en' ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' });
+      const loadHist = (r) => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(CHAT_PREFIX + r) || '[]');
+          return Array.isArray(parsed) ? parsed.slice(-30) : [];
+        } catch { return []; }
+      };
+      const saveHist = (r, list) => {
+        try { localStorage.setItem(CHAT_PREFIX + r, JSON.stringify(list.slice(-30))); } catch {}
+      };
+      const getBadgeCount = (r) => {
+        if (r === 'owner') return DEMO_STATE.criticalStock.length + DEMO_STATE.pendingPo;
+        if (r === 'logistik') return DEMO_STATE.criticalStock.length + DEMO_STATE.expiring.length + 1;
+        if (r === 'marketing') return 2;
+        return cart.reduce((s, it) => s + it.qty, 0);
+      };
+      const makeWelcome = (r) => {
+        const en = currentLang === 'en';
+        const m = ROLE_META[currentLang][r];
+        const cartCount = cart.reduce((s, it) => s + it.qty, 0);
+        const cartSum = cart.reduce((s, it) => s + it.qty * it.price, 0);
+        let snap = '';
+        if (r === 'owner') snap = en ? `7-day Omzet ${fmtRp(DEMO_STATE.revenue7d)} · Laba Kotor ${fmtRp(DEMO_STATE.grossProfit7d)} · ${DEMO_STATE.criticalStock.length} critical stock · ${DEMO_STATE.pendingPo} PO waiting.` : `Omzet 7 hari ${fmtRp(DEMO_STATE.revenue7d)} · Laba Kotor ${fmtRp(DEMO_STATE.grossProfit7d)} · ${DEMO_STATE.criticalStock.length} stok kritis · ${DEMO_STATE.pendingPo} PO menunggu.`;
+        else if (r === 'logistik') snap = en ? `${DEMO_STATE.criticalStock.length} critical ingredients · ${DEMO_STATE.expiring.length} expiring soon · Unpaid Utang Usaha ${fmtRp(DEMO_STATE.utangUsaha)}.` : `${DEMO_STATE.criticalStock.length} bahan kritis · ${DEMO_STATE.expiring.length} hampir kedaluwarsa · Utang Usaha ${fmtRp(DEMO_STATE.utangUsaha)}.`;
+        else if (r === 'marketing') snap = en ? `Top menu: ${DEMO_STATE.topMenu} · Near-expiry promo candidate: Brioche Bread.` : `Menu paling naik: ${DEMO_STATE.topMenu} · Bahan promo cepat: Roti Tawar Brioche.`;
+        else snap = en ? `${MENU.length} menus ready · Active cart: ${cartCount} items (${fmtRp(cartSum)}).` : `${MENU.length} menu siap jual · Keranjang aktif: ${cartCount} item (${fmtRp(cartSum)}).`;
+        return {
+          id: 'w-' + r,
+          sender: 'assistant',
+          text: en ? `Hi! I am your ${m.title} (offline demo simulation).\n\n${snap}\n\nTap a quick question or type freely below.` : `Halo! Saya ${m.title} (simulasi lokal tanpa koneksi luar).\n\n${snap}\n\nPilih pertanyaan cepat atau ketik bebas di bawah.`,
+          time: nowTime(),
+        };
+      };
+      const answerQuery = (raw, r) => {
+        const q = raw.toLowerCase();
+        const en = currentLang === 'en';
+        const cartCount = cart.reduce((s, it) => s + it.qty, 0);
+        const cartSum = cart.reduce((s, it) => s + it.qty * it.price, 0);
+        if (q.includes('keranjang') || q.includes('cart')) {
+          if (cart.length === 0) return en ? 'Active cart is empty (0 items). Tap a menu card in the Cashier tab to add items.' : 'Keranjang kasir sedang kosong (0 item). Klik menu pada tab Kasir untuk menambah pesanan.';
+          return (en ? `Active cart (${cartCount} items):\n` : `Isi keranjang aktif (${cartCount} item):\n`) + cart.map((i) => `- ${i.name} x${i.qty} = ${fmtRp(i.price * i.qty)}`).join('\n') + `\nTotal: ${fmtRp(cartSum)}`;
+        }
+        if (q.includes('harga') || q.includes('price') || q.includes('daftar menu')) {
+          return (en ? 'Current demo menu prices:\n' : 'Daftar harga menu demo:\n') + MENU.map((m) => `- ${m.name}: ${fmtRp(m.price)}`).join('\n');
+        }
+        if (q.includes('kedaluwarsa') || q.includes('expir') || q.includes('basi')) {
+          return en ? `Near-expiry alert:\n- ${DEMO_STATE.expiring[0].en} (${DEMO_STATE.expiring[0].qty})\nTip: Create a Flash Sale poster in the Poster Editor tab.` : `Bahan hampir kedaluwarsa:\n- ${DEMO_STATE.expiring[0].id} (${DEMO_STATE.expiring[0].qty})\nSaran: Buat poster Diskon Kilat di tab Editor Poster.`;
+        }
+        if (q.includes('stok') || q.includes('stock') || q.includes('restok') || q.includes('bahan') || q.includes('item')) {
+          return (en ? 'Ingredients needing attention:\n' : 'Bahan yang perlu restok segera:\n') + DEMO_STATE.criticalStock.map((x) => `- ${en ? x.en : x.id}: ${x.qty}`).join('\n');
+        }
+        if (q.includes('utang') || q.includes('jurnal') || q.includes('journal') || q.includes('sak emkm') || q.includes('payable') || q.includes('debit') || q.includes('kredit')) {
+          return en
+            ? `SAK EMKM Journal (Balanced):\n- INV-2026-041 (Cash): Dr 1103 Persediaan / Cr 1101 Kas = ${fmtRp(DEMO_STATE.invCash)}\n- INV-2026-040 (Credit): Dr 1103 Persediaan / Cr 2101 Utang Usaha = ${fmtRp(DEMO_STATE.invCredit)}\nTotal Debit = Kredit = ${fmtRp(DEMO_STATE.journalTotal)}.`
+            : `Jurnal Umum SAK EMKM (Seimbang):\n- INV-2026-041 (Tunai): Debit 1103 Persediaan / Kredit 1101 Kas = ${fmtRp(DEMO_STATE.invCash)}\n- INV-2026-040 (Kredit): Debit 1103 Persediaan / Kredit 2101 Utang Usaha = ${fmtRp(DEMO_STATE.invCredit)}\nTotal Debit = Kredit = ${fmtRp(DEMO_STATE.journalTotal)}.`;
+        }
+        if (q.includes('po') || q.includes('draf')) {
+          return en ? `${DEMO_STATE.pendingPo} PO drafts are waiting Owner approval (comparing supplier price & shipping).` : `Ada ${DEMO_STATE.pendingPo} draf PO menunggu persetujuan Pemilik (sudah membandingkan harga satuan dan ongkir supplier).`;
+        }
+        if (q.includes('caption')) {
+          return en ? 'Sample caption:\n"Flash Sale today at Dapur Nusantara! Enjoy fresh Brioche Toast & Kopi Susu Aren at special bundle prices. Drop by before stocks run out!"' : 'Contoh caption siap pakai:\n"Promo Kilat hari ini di Dapur Nusantara! Nikmati Roti Panggang & Kopi Susu Aren harga hemat bareng teman. Mampir sekarang sebelum kehabisan!"';
+        }
+        if (q.includes('poster') || q.includes('svg')) {
+          return en ? 'Open the "Poster Editor" tab to edit title, price, background, and accent color, then download the poster directly offline.' : 'Buka tab "Editor Poster" untuk mengubah judul, harga, warna latar, dan aksen, lalu unduh posternya langsung secara offline.';
+        }
+        if (q.includes('promo') || q.includes('ide') || q.includes('kurang') || q.includes('slow')) {
+          return en ? `Quick promo suggestions:\n- Boost ${DEMO_STATE.slowMenu} by bundling with ${DEMO_STATE.topMenu}\n- Run a 20% Flash Promo using near-expiry Brioche Bread` : `Saran promo cepat:\n- Dorong ${DEMO_STATE.slowMenu} dengan paket hemat bareng ${DEMO_STATE.topMenu}\n- Buat Diskon Kilat 20% untuk menghabiskan stok Roti Tawar Brioche`;
+        }
+        if (q.includes('naik') || q.includes('top') || q.includes('terlaris') || q.includes('omzet') || q.includes('laba') || q.includes('ringkasan') || q.includes('summary') || q.includes('7')) {
+          const margin = ((DEMO_STATE.grossProfit7d / DEMO_STATE.revenue7d) * 100).toFixed(1);
+          return en
+            ? `7-day snapshot (Dapur Nusantara):\n- Omzet: ${fmtRp(DEMO_STATE.revenue7d)}\n- Estimated Laba Kotor: ${fmtRp(DEMO_STATE.grossProfit7d)} (Margin ${margin}%)\n- Top rising menu: ${DEMO_STATE.topMenu}`
+            : `Ringkasan 7 hari (Dapur Nusantara):\n- Omzet: ${fmtRp(DEMO_STATE.revenue7d)}\n- Perkiraan Laba Kotor: ${fmtRp(DEMO_STATE.grossProfit7d)} (Margin ${margin}%)\n- Menu paling naik: ${DEMO_STATE.topMenu}`;
+        }
+        if (q.includes('offline') || q.includes('cepat') || q.includes('tip')) {
+          return en ? 'This standalone laris.html runs 100% offline. Use the Cashier tab to tap menus, adjust quantities, and click Save Transaction.' : 'File laris.html ini berjalan 100% offline tanpa internet. Gunakan tab Kasir untuk menambah menu, mengatur jumlah, dan menyimpan transaksi simulasi.';
+        }
+        const chips = ROLE_META[currentLang].prompts[r].slice(0, 3).join(', ');
+        return en ? `I read the live demo data for ${ROLE_META.en[r].short}. Try asking about: ${chips}.` : `Saya membaca data demo aktif untuk peran ${ROLE_META.id[r].short}. Coba tanyakan seputar: ${chips}.`;
+      };
+      const renderChat = () => {
+        const dict = ROLE_META[currentLang];
+        const m = dict[activeRole];
+        document.getElementById('larisChatTitle').textContent = m.title;
+        document.getElementById('larisChatSub').textContent = m.sub;
+        document.getElementById('larisChatInput').placeholder = dict.ph;
+        document.getElementById('larisChatFabLbl').textContent = chatOpen ? dict.fabClose : dict.fab;
+        document.querySelectorAll('.laris-chat-role-btn').forEach((btn) => {
+          const r = btn.getAttribute('data-chat-role');
+          btn.textContent = dict[r].short;
+          btn.classList.toggle('active', r === activeRole);
+        });
+        const badge = document.getElementById('larisChatBadge');
+        const cnt = getBadgeCount(activeRole);
+        if (!chatOpen && cnt > 0) { badge.style.display = 'inline-flex'; badge.textContent = String(cnt); }
+        else { badge.style.display = 'none'; }
+
+        let hist = loadHist(activeRole);
+        if (hist.length === 0) hist = [makeWelcome(activeRole)];
+        const body = document.getElementById('larisChatBody');
+        body.innerHTML = hist.map((msg) => `
+          <div class="laris-msg ${msg.sender}">
+            <div class="laris-msg-bubble"></div>
+            <span class="laris-msg-meta">${msg.sender === 'user' ? dict.you : dict.bot} &middot; ${msg.time || ''}</span>
+          </div>
+        `).join('');
+        body.querySelectorAll('.laris-msg-bubble').forEach((el, idx) => { el.textContent = hist[idx].text; });
+        body.scrollTop = body.scrollHeight;
+
+        const chips = document.getElementById('larisChatChips');
+        chips.innerHTML = dict.prompts[activeRole].map((p) => `<button type="button" class="laris-chat-chip">${p}</button>`).join('');
+        chips.querySelectorAll('.laris-chat-chip').forEach((btn) => {
+          btn.addEventListener('click', () => sendMsg(btn.textContent || ''));
+        });
+      };
+      const sendMsg = (txt) => {
+        const clean = (txt || '').trim();
+        if (!clean) return;
+        const inp = document.getElementById('larisChatInput');
+        inp.value = '';
+        let hist = loadHist(activeRole);
+        if (hist.length === 0) hist = [makeWelcome(activeRole)];
+        hist.push({ id: 'u-' + Date.now(), sender: 'user', text: clean, time: nowTime() });
+        saveHist(activeRole, hist);
+        renderChat();
+        setTimeout(() => {
+          const updated = loadHist(activeRole);
+          updated.push({ id: 'a-' + Date.now(), sender: 'assistant', text: answerQuery(clean, activeRole), time: nowTime() });
+          saveHist(activeRole, updated);
+          renderChat();
+        }, 200);
+      };
+      const toggleOpen = (next) => {
+        chatOpen = typeof next === 'boolean' ? next : !chatOpen;
+        document.getElementById('larisChatPanel').classList.toggle('open', chatOpen);
+        document.getElementById('larisChatFab').setAttribute('aria-expanded', String(chatOpen));
+        renderChat();
+        if (chatOpen) setTimeout(() => document.getElementById('larisChatInput').focus(), 80);
+      };
+      document.getElementById('larisChatFab').addEventListener('click', () => toggleOpen());
+      document.getElementById('larisChatClose').addEventListener('click', () => toggleOpen(false));
+      document.getElementById('larisChatClear').addEventListener('click', () => {
+        try { localStorage.removeItem(CHAT_PREFIX + activeRole); } catch {}
+        renderChat();
+      });
+      document.getElementById('larisChatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendMsg(document.getElementById('larisChatInput').value);
+      });
+      document.querySelectorAll('.laris-chat-role-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const r = btn.getAttribute('data-chat-role');
+          if (ROLE_ORDER.includes(r)) { activeRole = r; renderChat(); }
+        });
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chatOpen) toggleOpen(false); });
+      const origSetLang = window.setLarisLang;
+      window.setLarisLang = (lang) => { if (origSetLang) origSetLang(lang); renderChat(); };
+      window.addMenu = (id) => {
+        const m = MENU.find((x) => x.id === id);
+        const ex = cart.find((x) => x.id === id);
+        if (ex) ex.qty += 1; else cart.push({ ...m, qty: 1 });
+        renderPos();
+        renderChat();
+      };
+      window.chgQty = (id, d) => {
+        cart = cart.map((i) => i.id === id ? { ...i, qty: i.qty + d } : i).filter((i) => i.qty > 0);
+        renderPos();
+        renderChat();
+      };
+      const clrBtn = document.getElementById('clearCartBtn');
+      if (clrBtn) clrBtn.addEventListener('click', () => setTimeout(renderChat, 0));
+      const chkBtn = document.getElementById('checkoutBtn');
+      if (chkBtn) chkBtn.addEventListener('click', () => setTimeout(renderChat, 0));
+      renderChat();
+    })();
 
     initInteractiveFX();
   </script>

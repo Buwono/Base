@@ -3,6 +3,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform, AnimatePres
 import {
   ArrowLeft,
   ArrowRight,
+  Building2,
   Check,
   ChevronDown,
   Lock,
@@ -10,10 +11,12 @@ import {
   Package,
   ShoppingBag,
   TrendingUp,
+  User as UserIcon,
 } from 'lucide-react';
 import { ROLE_ORDER, type RoleId } from '../types';
 import { slugifyId } from '../lib/format';
 import { useLanguage } from '../lib/i18n';
+import type { NewBusinessPayload } from '../lib/workspaceService';
 import {
   AnimatedNumber,
   AtmosphericBackdrop,
@@ -652,11 +655,33 @@ export function LandingView({
   );
 }
 
+const BUSINESS_TYPES_ID = [
+  'Kedai Kopi / Kafe',
+  'Rumah Makan / Resto',
+  'Toko Roti / Bakery',
+  'Minuman Kekinian',
+  'Katering',
+  'Usaha Kuliner Lainnya',
+];
+
+const BUSINESS_TYPES_EN = [
+  'Coffee Shop / Cafe',
+  'Restaurant / Eatery',
+  'Bakery / Pastry',
+  'Beverage Stall',
+  'Catering',
+  'Other Food Business',
+];
+
+const OWNER_TITLES_ID = ['Pemilik Tunggal', 'Co-Founder / Mitra', 'Pengelola Utama'];
+const OWNER_TITLES_EN = ['Sole Owner', 'Co-Founder / Partner', 'Managing Director'];
+
 export function RoleRegistrationView({
   initialName = '',
   existingWorkspaceName = '',
   existingWorkspaceCode = '',
   onSubmit,
+  onRegisterBusiness,
   onBack,
   submitting,
   error,
@@ -670,25 +695,92 @@ export function RoleRegistrationView({
     workspaceName: string;
     workspaceCode: string;
   }) => Promise<void>;
+  onRegisterBusiness: (payload: NewBusinessPayload) => Promise<void>;
   onBack: () => void;
   submitting: boolean;
   error: string;
 }) {
-  const { t, roleText } = useLanguage();
+  const { lang, t, roleText } = useLanguage();
+  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [selectedRole, setSelectedRole] = useState<RoleId>('owner');
   const [displayName, setDisplayName] = useState(initialName || t('Pengguna Demo', 'Demo User'));
   const [workspaceName, setWorkspaceName] = useState(existingWorkspaceName || 'Dapur Nusantara');
   const [workspaceCode, setWorkspaceCode] = useState(existingWorkspaceCode || 'dapur-nusantara');
 
+  // Business registration state (company + owner info)
+  const businessTypes = lang === 'en' ? BUSINESS_TYPES_EN : BUSINESS_TYPES_ID;
+  const ownerTitles = lang === 'en' ? OWNER_TITLES_EN : OWNER_TITLES_ID;
+  const [bizName, setBizName] = useState('');
+  const [bizType, setBizType] = useState(BUSINESS_TYPES_ID[0]);
+  const [bizYear, setBizYear] = useState(String(new Date().getFullYear()));
+  const [bizPhone, setBizPhone] = useState('');
+  const [bizEmail, setBizEmail] = useState('');
+  const [bizCity, setBizCity] = useState('');
+  const [bizAddress, setBizAddress] = useState('');
+  const [bizNib, setBizNib] = useState('');
+  const [ownerName, setOwnerName] = useState('');
+  const [ownerTitle, setOwnerTitle] = useState(OWNER_TITLES_ID[0]);
+  const [ownerPhone, setOwnerPhone] = useState('');
+  const [ownerEmail, setOwnerEmail] = useState('');
+  const [loadSampleData, setLoadSampleData] = useState(true);
+  const [formError, setFormError] = useState('');
+
   const isOwner = selectedRole === 'owner';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
     await onSubmit({
       displayName: displayName.trim() || t('Pengguna Demo', 'Demo User'),
       role: selectedRole,
       workspaceName: workspaceName.trim() || 'Dapur Nusantara',
       workspaceCode: slugifyId(workspaceCode || workspaceName, 'dapur-nusantara'),
+    });
+  };
+
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError('');
+
+    if (bizName.trim().length < 2) {
+      setFormError(t('Nama usaha wajib diisi (minimal 2 karakter).', 'Business name is required (min 2 characters).'));
+      return;
+    }
+    if (!bizCity.trim() || !bizAddress.trim()) {
+      setFormError(t('Kota dan alamat lengkap usaha wajib diisi.', 'City and full business address are required.'));
+      return;
+    }
+    if (bizPhone.trim().length < 8) {
+      setFormError(t('Nomor telepon / WhatsApp usaha belum valid.', 'Please enter a valid business phone / WhatsApp number.'));
+      return;
+    }
+    if (ownerName.trim().length < 2) {
+      setFormError(t('Nama lengkap pemilik wajib diisi.', 'Owner full name is required.'));
+      return;
+    }
+    if (ownerPhone.trim().length < 8) {
+      setFormError(t('Nomor HP / WhatsApp pemilik belum valid.', 'Please enter a valid owner phone / WhatsApp number.'));
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail.trim())) {
+      setFormError(t('Alamat email pemilik belum valid.', 'Please enter a valid owner email address.'));
+      return;
+    }
+
+    await onRegisterBusiness({
+      businessName: bizName.trim(),
+      businessType: bizType,
+      establishedYear: bizYear.trim(),
+      businessPhone: bizPhone.trim(),
+      businessEmail: bizEmail.trim(),
+      businessCity: bizCity.trim(),
+      businessAddress: bizAddress.trim(),
+      nibOrLegal: bizNib.trim(),
+      ownerName: ownerName.trim(),
+      ownerTitle,
+      ownerPhone: ownerPhone.trim(),
+      ownerEmail: ownerEmail.trim(),
+      loadSampleData,
     });
   };
 
@@ -710,149 +802,498 @@ export function RoleRegistrationView({
 
         <MaskReveal trigger="mount" duration={0.62} className="mt-8">
           <SpotlightCard className="surface p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-5">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/12 pb-5">
+              <div className="max-w-xl">
                 <p className="text-xs font-semibold uppercase tracking-widest text-[#9AA6C0]">
                   {t('Simulasi Lokal di Browser', 'Local Browser Simulation')}
                 </p>
                 <h1 className="mt-1 text-2xl font-extrabold text-white">
-                  {t('Isi nama dan pilih peran Anda', 'Enter your name and pick a role')}
+                  {authTab === 'login'
+                    ? t('Isi nama dan pilih peran Anda', 'Enter your name and pick a role')
+                    : t('Daftarkan Usaha UMKM Baru', 'Register a New Business')}
                 </h1>
                 <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                  {t(
-                    'Langsung jalan di browser tanpa perlu buat akun atau masuk dengan Google.',
-                    'Runs directly in your browser with no sign-up or external database required.'
-                  )}
+                  {authTab === 'login'
+                    ? t(
+                        'Langsung jalan di browser tanpa koneksi luar. Belum punya usaha terdaftar? Pilih tab Daftar Usaha Baru.',
+                        'Runs directly in your browser with no external database. New business? Switch to Register Business.'
+                      )
+                    : t(
+                        'Lengkapi informasi perusahaan dan data pemilik untuk menyiapkan ruang usaha baru di browser ini.',
+                        'Fill in company and owner information to set up your new business space in this browser.'
+                      )}
                 </p>
               </div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#BAC4D8]">
-                <Lock className="h-3.5 w-3.5 text-[#9AA6C0]" />
-                {t('Keluar untuk ganti peran', 'Sign out to change role')}
+
+              <div
+                role="tablist"
+                aria-label={t('Pilih mode masuk', 'Choose entry mode')}
+                className="inline-flex items-center gap-1 rounded-full floating-pill p-1 shrink-0"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authTab === 'login'}
+                  onClick={() => {
+                    setAuthTab('login');
+                    setFormError('');
+                  }}
+                  className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    authTab === 'login' ? 'btn-coral' : 'text-[#BAC4D8] hover:text-white'
+                  }`}
+                >
+                  {t('Masuk Simulasi', 'Sign In')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authTab === 'register'}
+                  onClick={() => {
+                    setAuthTab('register');
+                    setFormError('');
+                  }}
+                  className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    authTab === 'register' ? 'btn-coral' : 'text-[#BAC4D8] hover:text-white'
+                  }`}
+                >
+                  {t('Daftar Usaha Baru', 'Register Business')}
+                </button>
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {ROLE_ORDER.map((roleId) => {
-                  const role = roleText(roleId);
-                  const Icon = ROLE_ICONS[roleId];
-                  const active = selectedRole === roleId;
-                  return (
-                    <TiltButton
-                      key={roleId}
-                      type="button"
-                      maxTilt={4.5}
-                      onClick={() => setSelectedRole(roleId)}
-                      className={`flex flex-col items-start rounded-2xl border p-4 text-left backdrop-blur-2xl transition-colors cursor-pointer overflow-hidden ${
-                        active
-                          ? 'border-white/50 bg-[linear-gradient(135deg,rgba(255,255,255,0.2)_0%,rgba(154,166,192,0.14)_45%,rgba(28,28,40,0.68)_100%)] shadow-[0_18px_42px_rgba(238,243,250,0.14),inset_0_1.5px_0_rgba(255,255,255,0.45)]'
-                          : 'border-white/14 bg-[linear-gradient(135deg,rgba(255,255,255,0.1)_0%,rgba(255,255,255,0.02)_60%,rgba(20,22,34,0.45)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] hover:border-white/28'
-                      }`}
-                    >
-                      <div className="w-full flex items-center justify-between">
-                        <div
-                          className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                            active ? 'btn-coral' : 'bg-white/10 text-white'
+            <AnimatePresence mode="wait">
+              {authTab === 'login' ? (
+                <motion.form
+                  key="tab-login"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  onSubmit={handleSubmit}
+                  className="mt-6 space-y-6"
+                >
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {ROLE_ORDER.map((roleId) => {
+                      const role = roleText(roleId);
+                      const Icon = ROLE_ICONS[roleId];
+                      const active = selectedRole === roleId;
+                      return (
+                        <TiltButton
+                          key={roleId}
+                          type="button"
+                          maxTilt={4.5}
+                          onClick={() => setSelectedRole(roleId)}
+                          className={`flex flex-col items-start rounded-2xl border p-4 text-left backdrop-blur-2xl transition-colors cursor-pointer overflow-hidden ${
+                            active
+                              ? 'border-white/50 bg-[linear-gradient(135deg,rgba(255,255,255,0.2)_0%,rgba(154,166,192,0.14)_45%,rgba(28,28,40,0.68)_100%)] shadow-[0_18px_42px_rgba(238,243,250,0.14),inset_0_1.5px_0_rgba(255,255,255,0.45)]'
+                              : 'border-white/14 bg-[linear-gradient(135deg,rgba(255,255,255,0.1)_0%,rgba(255,255,255,0.02)_60%,rgba(20,22,34,0.45)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] hover:border-white/28'
                           }`}
                         >
-                          <Icon className="h-4 w-4" />
-                        </div>
-                        {active && (
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EEF3FA] text-[#141622]">
-                            <Check className="h-3.5 w-3.5" />
-                          </span>
-                        )}
-                      </div>
-                      <div className="mx-auto my-2 h-24 w-24 overflow-hidden img-blend-mask">
-                        <img
-                          src={ROLE_CARD_IMAGES[roleId]}
-                          alt={role.title}
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-contain"
+                          <div className="w-full flex items-center justify-between">
+                            <div
+                              className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                                active ? 'btn-coral' : 'bg-white/10 text-white'
+                              }`}
+                            >
+                              <Icon className="h-4 w-4" />
+                            </div>
+                            {active && (
+                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EEF3FA] text-[#141622]">
+                                <Check className="h-3.5 w-3.5" />
+                              </span>
+                            )}
+                          </div>
+                          <div className="mx-auto my-2 h-24 w-24 overflow-hidden img-blend-mask">
+                            <img
+                              src={ROLE_CARD_IMAGES[roleId]}
+                              alt={role.title}
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-contain"
+                            />
+                          </div>
+                          <span className="font-display text-sm font-bold text-white">{role.title}</span>
+                          <p className="mt-0.5 text-[11px] text-[#9AA6C0]">{role.subtitle}</p>
+                          <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                            {role.description}
+                          </p>
+                        </TiltButton>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                        {t('Nama Anda', 'Your name')}
+                      </label>
+                      <input
+                        required
+                        minLength={2}
+                        maxLength={120}
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
+                      />
+                    </div>
+
+                    {isOwner ? (
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Nama usaha kuliner', 'Business name')}
+                        </label>
+                        <input
+                          required
+                          minLength={2}
+                          maxLength={100}
+                          value={workspaceName}
+                          onChange={(e) => {
+                            setWorkspaceName(e.target.value);
+                            setWorkspaceCode(slugifyId(e.target.value, 'dapur-nusantara'));
+                          }}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
                         />
                       </div>
-                      <span className="font-display text-sm font-bold text-white">{role.title}</span>
-                      <p className="mt-0.5 text-[11px] text-[#9AA6C0]">{role.subtitle}</p>
-                      <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                        {role.description}
-                      </p>
-                    </TiltButton>
-                  );
-                })}
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
-                    {t('Nama Anda', 'Your name')}
-                  </label>
-                  <input
-                    required
-                    minLength={2}
-                    maxLength={120}
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
-                  />
-                </div>
-
-                {isOwner ? (
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
-                      {t('Nama usaha kuliner', 'Business name')}
-                    </label>
-                    <input
-                      required
-                      minLength={2}
-                      maxLength={100}
-                      value={workspaceName}
-                      onChange={(e) => {
-                        setWorkspaceName(e.target.value);
-                        setWorkspaceCode(slugifyId(e.target.value, 'dapur-nusantara'));
-                      }}
-                      className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
-                    />
+                    ) : (
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Usaha yang sedang aktif', 'Active business space')}
+                        </label>
+                        <div className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-[#CBD5E7]">
+                          {existingWorkspaceName || workspaceName}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
-                      {t('Usaha yang sedang aktif', 'Active business space')}
-                    </label>
-                    <div className="w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-[#CBD5E7]">
-                      {existingWorkspaceName || workspaceName}
+
+                  {(formError || error) && (
+                    <p className="rounded-xl border border-[#FB7185]/40 bg-[var(--danger-soft)] px-4 py-2.5 text-sm text-[#FECDD3]">
+                      {formError || error}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
+                      <Lock className="h-3.5 w-3.5 text-[#9AA6C0] shrink-0" />
+                      <span>
+                        {t('Belum punya akun usaha UMKM?', "Don't have a business account yet?")}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthTab('register');
+                          setFormError('');
+                        }}
+                        className="font-bold text-[#EEF3FA] underline underline-offset-4 hover:text-[#F4A261] cursor-pointer"
+                      >
+                        {t('Daftar Usaha Baru', 'Register Business')}
+                      </button>
+                    </div>
+                    <SpringButton
+                      type="submit"
+                      disabled={submitting}
+                      className="inline-flex items-center gap-2 rounded-xl btn-coral px-6 py-3 text-sm font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
+                    >
+                      {submitting
+                        ? t('Menyiapkan…', 'Loading…')
+                        : t(
+                            `Masuk sebagai ${roleText(selectedRole).shortLabel}`,
+                            `Enter as ${roleText(selectedRole).shortLabel}`
+                          )}
+                      <ArrowRight className="h-4 w-4" />
+                    </SpringButton>
+                  </div>
+                </motion.form>
+              ) : (
+                <motion.form
+                  key="tab-register"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  onSubmit={handleRegisterSubmit}
+                  className="mt-6 space-y-6"
+                >
+                  {/* Section 1: Company / Business Information */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-[#EEF3FA]">
+                        <Building2 className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <h2 className="text-sm font-bold text-white">
+                          {t('Informasi Usaha / Perusahaan', 'Company / Business Information')}
+                        </h2>
+                        <p className="text-xs text-[var(--ink-muted)]">
+                          {t(
+                            'Identitas brand dan lokasi operasional usaha kuliner Anda.',
+                            'Your food business brand identity and operating location.'
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      <div className="sm:col-span-2 lg:col-span-1">
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Nama Usaha / Brand *', 'Business / Brand Name *')}
+                        </label>
+                        <input
+                          required
+                          minLength={2}
+                          maxLength={100}
+                          value={bizName}
+                          onChange={(e) => setBizName(e.target.value)}
+                          placeholder={t('Contoh: Kopi Senja Bogor', 'e.g., Sunset Coffee House')}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Jenis Usaha *', 'Business Type *')}
+                        </label>
+                        <select
+                          value={bizType}
+                          onChange={(e) => setBizType(e.target.value)}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none bg-[#1B1E2C]"
+                        >
+                          {businessTypes.map((bt) => (
+                            <option key={bt} value={bt} className="bg-[#1B1E2C] text-white">
+                              {bt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Tahun Berdiri', 'Year Established')}
+                        </label>
+                        <input
+                          type="number"
+                          min={1950}
+                          max={new Date().getFullYear()}
+                          value={bizYear}
+                          onChange={(e) => setBizYear(e.target.value)}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm font-mono-num outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('No. Telepon / WA Usaha *', 'Business Phone / WhatsApp *')}
+                        </label>
+                        <input
+                          required
+                          type="tel"
+                          maxLength={30}
+                          value={bizPhone}
+                          onChange={(e) => setBizPhone(e.target.value)}
+                          placeholder="0812-3456-7890"
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm font-mono-num outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Email Usaha (opsional)', 'Business Email (optional)')}
+                        </label>
+                        <input
+                          type="email"
+                          maxLength={120}
+                          value={bizEmail}
+                          onChange={(e) => setBizEmail(e.target.value)}
+                          placeholder="halo@usahamu.id"
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Kota / Kabupaten *', 'City / Regency *')}
+                        </label>
+                        <input
+                          required
+                          maxLength={80}
+                          value={bizCity}
+                          onChange={(e) => setBizCity(e.target.value)}
+                          placeholder={t('Contoh: Bogor', 'e.g., Bogor')}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Alamat Lengkap Usaha *', 'Full Business Address *')}
+                        </label>
+                        <input
+                          required
+                          maxLength={240}
+                          value={bizAddress}
+                          onChange={(e) => setBizAddress(e.target.value)}
+                          placeholder={t(
+                            'Jl. Pajajaran No. 12, Kec. Bogor Tengah',
+                            '12 Main Street, Central District'
+                          )}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('NIB / Izin Usaha (opsional)', 'Business Permit / NIB (optional)')}
+                        </label>
+                        <input
+                          maxLength={60}
+                          value={bizNib}
+                          onChange={(e) => setBizNib(e.target.value)}
+                          placeholder={t('Contoh: 1234567890123', 'e.g., 1234567890123')}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm font-mono-num outline-none"
+                        />
+                      </div>
                     </div>
                   </div>
-                )}
-              </div>
 
-              {error && (
-                <p className="rounded-xl border border-[#FB7185]/40 bg-[var(--danger-soft)] px-4 py-2.5 text-sm text-[#FECDD3]">
-                  {error}
-                </p>
-              )}
+                  {/* Section 2: Owner Information */}
+                  <div className="space-y-4 border-t border-white/10 pt-5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-[#EEF3FA]">
+                        <UserIcon className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <h2 className="text-sm font-bold text-white">
+                          {t('Informasi Pemilik Usaha', 'Owner Information')}
+                        </h2>
+                        <p className="text-xs text-[var(--ink-muted)]">
+                          {t(
+                            'Data penanggung jawab utama yang otomatis masuk sebagai Pemilik Usaha.',
+                            'Primary contact details who will sign in automatically as Business Owner.'
+                          )}
+                        </p>
+                      </div>
+                    </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <p className="text-xs text-[var(--ink-muted)]">
-                  {t(
-                    'Data simulasi tersimpan di browser ini dan bisa dimuat ulang atau dikosongkan kapan saja di Pengaturan.',
-                    'Simulation data stays in this browser and can be reloaded or cleared anytime in Settings.'
-                  )}
-                </p>
-                <SpringButton
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-xl btn-coral px-6 py-3 text-sm font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
-                >
-                  {submitting
-                    ? t('Menyiapkan…', 'Loading…')
-                    : t(
-                        `Masuk sebagai ${roleText(selectedRole).shortLabel}`,
-                        `Enter as ${roleText(selectedRole).shortLabel}`
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Nama Lengkap Pemilik *', 'Owner Full Name *')}
+                        </label>
+                        <input
+                          required
+                          minLength={2}
+                          maxLength={120}
+                          value={ownerName}
+                          onChange={(e) => setOwnerName(e.target.value)}
+                          placeholder={t('Contoh: Budi Santoso', 'e.g., Alex Morgan')}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Jabatan / Status *', 'Role / Ownership Status *')}
+                        </label>
+                        <select
+                          value={ownerTitle}
+                          onChange={(e) => setOwnerTitle(e.target.value)}
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none bg-[#1B1E2C]"
+                        >
+                          {ownerTitles.map((ot) => (
+                            <option key={ot} value={ot} className="bg-[#1B1E2C] text-white">
+                              {ot}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('No. HP / WhatsApp Pemilik *', 'Owner Phone / WhatsApp *')}
+                        </label>
+                        <input
+                          required
+                          type="tel"
+                          maxLength={30}
+                          value={ownerPhone}
+                          onChange={(e) => setOwnerPhone(e.target.value)}
+                          placeholder="0812-9876-5432"
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm font-mono-num outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                          {t('Email Pemilik *', 'Owner Email *')}
+                        </label>
+                        <input
+                          required
+                          type="email"
+                          maxLength={120}
+                          value={ownerEmail}
+                          onChange={(e) => setOwnerEmail(e.target.value)}
+                          placeholder="pemilik@usahamu.id"
+                          className="w-full rounded-xl glass-input px-3.5 py-2.5 text-sm outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sample Data Toggle */}
+                  <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={loadSampleData}
+                      onChange={(e) => setLoadSampleData(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-[#E85D2A]"
+                    />
+                    <span className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                      <strong className="text-white block">
+                        {t(
+                          'Langsung isi contoh menu, stok & transaksi 14 hari',
+                          'Pre-load sample menus, stock & 14 days of transactions'
+                        )}
+                      </strong>
+                      {t(
+                        'Memudahkan Anda langsung mencoba laporan, kasir, dan saran promo. Bisa dikosongkan kapan saja di menu Pengaturan.',
+                        'Lets you test reports, cashier, and promo ideas immediately. Can be cleared anytime in Settings.'
                       )}
-                  <ArrowRight className="h-4 w-4" />
-                </SpringButton>
-              </div>
-            </form>
+                    </span>
+                  </label>
+
+                  {(formError || error) && (
+                    <p className="rounded-xl border border-[#FB7185]/40 bg-[var(--danger-soft)] px-4 py-2.5 text-sm text-[#FECDD3]">
+                      {formError || error}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                    <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
+                      <span>{t('Sudah punya usaha terdaftar?', 'Already have a business?')}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthTab('login');
+                          setFormError('');
+                        }}
+                        className="font-bold text-[#EEF3FA] underline underline-offset-4 hover:text-[#F4A261] cursor-pointer"
+                      >
+                        {t('Masuk Simulasi', 'Sign In')}
+                      </button>
+                    </div>
+                    <SpringButton
+                      type="submit"
+                      disabled={submitting}
+                      className="inline-flex items-center gap-2 rounded-xl btn-coral px-6 py-3 text-sm font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
+                    >
+                      {submitting
+                        ? t('Mendaftarkan…', 'Registering…')
+                        : t('Daftar & Masuk sebagai Pemilik', 'Register & Enter as Owner')}
+                      <ArrowRight className="h-4 w-4" />
+                    </SpringButton>
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </SpotlightCard>
         </MaskReveal>
       </div>

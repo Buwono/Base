@@ -51,8 +51,10 @@ import {
   loadActiveSession,
   markTransactionsSynced,
   recordPurchaseInvoice,
+  registerNewBusiness,
   registerSimulationUser,
   resetWorkspaceData,
+  type NewBusinessPayload,
   saveGraphicAsset,
   seedInitialWorkspaceData,
   settlePurchaseDebt,
@@ -74,6 +76,8 @@ import {
 import { LandingView, LarisLogo, RoleRegistrationView } from './components/AuthViews';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ReceiptModal } from './components/ReceiptModal';
+import { RoleAssistantWidget } from './components/RoleAssistantWidget';
+import { clearAllRoleChatHistories } from './lib/assistantEngine';
 import { PosPage, RiwayatPage } from './components/PosPage';
 import { MutasiPage, PembelianPage, SaranBeliPage, StokPage } from './components/InventoryPages';
 import { PemasaranPage, TakaranMenuPage } from './components/MenuAndMarketingPages';
@@ -140,6 +144,7 @@ function LarisApp() {
   const [purchasePrefill, setPurchasePrefill] = useState<PurchaseSuggestion | null>(null);
   const [seeding, setSeeding] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [chatResetTick, setChatResetTick] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [browserOnline, setBrowserOnline] = useState(
     typeof navigator === 'undefined' ? true : navigator.onLine
@@ -398,6 +403,31 @@ function LarisApp() {
     }
   };
 
+  const handleRegisterBusiness = async (payload: NewBusinessPayload) => {
+    setAuthLoading(true);
+    setAuthError('');
+    try {
+      const created = await registerNewBusiness(payload);
+      clearAllRoleChatHistories();
+      setChatResetTick((n) => n + 1);
+      setProfile(created);
+      setShowRoleForm(false);
+      setActivePage('ringkasan');
+      prevPageIdxRef.current = PAGE_ORDER.indexOf('ringkasan');
+      showToast(
+        t(
+          `Usaha "${payload.businessName}" berhasil didaftarkan!`,
+          `Business "${payload.businessName}" has been registered!`
+        ),
+        'success'
+      );
+    } catch (err) {
+      setAuthError(extractFriendlyError(err));
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const handleSeedDemo = async () => {
     if (!profile) return;
     setSeeding(true);
@@ -426,6 +456,8 @@ function LarisApp() {
       setReceiptTx(null);
       setMutasiPrefillId(null);
       setPurchasePrefill(null);
+      clearAllRoleChatHistories();
+      setChatResetTick((n) => n + 1);
       showToast(
         t(
           'Data simulasi berhasil dikosongkan.',
@@ -478,6 +510,7 @@ function LarisApp() {
           existingWorkspaceName={existingWs?.businessName || ''}
           existingWorkspaceCode={existingWs?.id || ''}
           onSubmit={handleRegister}
+          onRegisterBusiness={handleRegisterBusiness}
           onBack={() => setShowRoleForm(false)}
           submitting={authLoading}
           error={authError}
@@ -1000,8 +1033,19 @@ function LarisApp() {
         onClose={() => setReceiptTx(null)}
       />
 
+      {/* Local Role-Aware Simulated Assistant */}
+      <RoleAssistantWidget
+        role={profile.role}
+        businessName={businessName}
+        data={data}
+        cart={cart}
+        isOffline={isOffline}
+        pendingSyncCount={pendingSyncCount}
+        resetSignal={chatResetTick}
+      />
+
       {/* Spring Toasts */}
-      <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print">
+      <div className="fixed bottom-20 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print">
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
