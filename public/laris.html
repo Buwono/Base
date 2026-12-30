@@ -426,6 +426,21 @@
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.38), inset 0 -1px 0 rgba(255,255,255,0.12);
     }
 
+    /* UMKM Business Registration Form */
+    .reg-section-title { font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 0.85rem; padding-bottom: 0.45rem; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .reg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+    @media (max-width: 720px) { .reg-grid { grid-template-columns: 1fr; } }
+    .reg-field label { display: block; font-size: 0.78rem; color: var(--ink-secondary); font-weight: 600; margin-bottom: 0.35rem; }
+    .reg-field select.studio-inp option { background: #1C1C28; color: #F1F5FA; }
+    .reg-full { grid-column: 1 / -1; }
+    .reg-err { display: none; margin-top: 0.95rem; padding: 0.7rem 0.95rem; border-radius: 12px; border: 1px solid rgba(251,113,133,0.45); background: rgba(251,113,133,0.12); color: #FECDD3; font-size: 0.84rem; font-weight: 600; }
+    .reg-profile-box { margin-top: 1.5rem; padding-top: 1.35rem; border-top: 1px solid rgba(255,255,255,0.12); }
+    .reg-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem 1.25rem; margin-top: 0.85rem; font-size: 0.84rem; }
+    @media (max-width: 720px) { .reg-profile-grid { grid-template-columns: 1fr; } }
+    .reg-kv { display: flex; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.45rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .reg-kv span { color: var(--ink-muted); }
+    .reg-kv strong { color: #fff; text-align: right; word-break: break-word; }
+
     /* Scene 5: Bottom Showcase */
     .bottom-scene {
       position: relative; min-height: 620px;
@@ -767,6 +782,7 @@
       <button class="demo-tab" data-tab="jurnal" type="button" data-i18n="tab_journal">Jurnal SAK EMKM</button>
       <button class="demo-tab" data-tab="svg" type="button" data-i18n="tab_poster">Poster Promo</button>
       <button class="demo-tab" data-tab="laporan" type="button" data-i18n="tab_report">Laporan Laba</button>
+      <button class="demo-tab" data-tab="daftar" type="button" data-i18n="tab_register">Daftar Usaha</button>
       <button class="demo-tab" data-tab="pengaturan" type="button" data-i18n="tab_settings">Pengaturan</button>
     </div>
 
@@ -956,7 +972,83 @@
       </p>
     </div>
 
-    <!-- Tab 5: Settings (ONLY place for language toggle) -->
+    <!-- Tab 5: UMKM Business Registration (100% local simulation) -->
+    <div class="surface demo-panel" id="panel-daftar">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;margin-bottom:1.25rem;">
+        <div>
+          <h3 style="font-size:1.15rem;" data-i18n="reg_title">Daftar Usaha UMKM Baru</h3>
+          <p style="font-size:0.86rem;color:var(--ink-secondary);margin-top:0.3rem;" data-i18n="reg_sub">Simulasi pendaftaran profil usaha & pemilik secara lokal di browser (tanpa server luar).</p>
+        </div>
+        <span style="font-size:0.76rem;font-weight:700;color:#CBD5E7;padding:0.35rem 0.7rem;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);" data-i18n="reg_badge">Simulasi Lokal</span>
+      </div>
+
+      <form id="bizRegForm" novalidate>
+        <div class="reg-section-title" data-i18n="reg_sec_biz">Informasi Usaha / Perusahaan</div>
+        <div class="reg-grid">
+          <div class="reg-field">
+            <label for="regBizName" data-i18n="reg_lbl_biz_name">Nama Usaha *</label>
+            <input class="studio-inp" id="regBizName" maxlength="80" placeholder="Contoh: Kopi Senja Nusantara" />
+          </div>
+          <div class="reg-field">
+            <label for="regBizType" data-i18n="reg_lbl_biz_type">Jenis Usaha F&amp;B</label>
+            <select class="studio-inp" id="regBizType"></select>
+          </div>
+          <div class="reg-field">
+            <label for="regBizYear" data-i18n="reg_lbl_biz_year">Tahun Berdiri</label>
+            <input class="studio-inp" id="regBizYear" maxlength="4" inputmode="numeric" placeholder="2023" />
+          </div>
+          <div class="reg-field">
+            <label for="regBizCity" data-i18n="reg_lbl_biz_city">Kota / Kabupaten</label>
+            <input class="studio-inp" id="regBizCity" maxlength="60" placeholder="Bogor" />
+          </div>
+          <div class="reg-field">
+            <label for="regBizPhone" data-i18n="reg_lbl_biz_phone">Telepon Usaha</label>
+            <input class="studio-inp" id="regBizPhone" maxlength="24" placeholder="0812-3456-7890" />
+          </div>
+          <div class="reg-field">
+            <label for="regBizEmail" data-i18n="reg_lbl_biz_email">Email Usaha</label>
+            <input class="studio-inp" id="regBizEmail" type="email" maxlength="80" placeholder="halo@kopisenja.id" />
+          </div>
+          <div class="reg-field">
+            <label for="regBizNib" data-i18n="reg_lbl_biz_nib">NIB / Legalitas (Opsional)</label>
+            <input class="studio-inp" id="regBizNib" maxlength="40" placeholder="1234567890123" />
+          </div>
+          <div class="reg-field reg-full">
+            <label for="regBizAddress" data-i18n="reg_lbl_biz_addr">Alamat Usaha</label>
+            <input class="studio-inp" id="regBizAddress" maxlength="160" placeholder="Jl. Pajajaran No. 12, Bogor" />
+          </div>
+        </div>
+
+        <div class="reg-section-title" style="margin-top:1.35rem;" data-i18n="reg_sec_owner">Informasi Pemilik Usaha</div>
+        <div class="reg-grid">
+          <div class="reg-field">
+            <label for="regOwnerName" data-i18n="reg_lbl_owner_name">Nama Lengkap Pemilik *</label>
+            <input class="studio-inp" id="regOwnerName" maxlength="80" placeholder="Budi Santoso" />
+          </div>
+          <div class="reg-field">
+            <label for="regOwnerTitle" data-i18n="reg_lbl_owner_title">Jabatan</label>
+            <select class="studio-inp" id="regOwnerTitle"></select>
+          </div>
+          <div class="reg-field">
+            <label for="regOwnerPhone" data-i18n="reg_lbl_owner_phone">Nomor WhatsApp / Telepon *</label>
+            <input class="studio-inp" id="regOwnerPhone" maxlength="24" placeholder="0812-9876-5432" />
+          </div>
+          <div class="reg-field">
+            <label for="regOwnerEmail" data-i18n="reg_lbl_owner_email">Email Pemilik *</label>
+            <input class="studio-inp" id="regOwnerEmail" type="email" maxlength="80" placeholder="budi@email.com" />
+          </div>
+        </div>
+
+        <div class="reg-err" id="regErr" role="alert"></div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.25rem;align-items:center;">
+          <button type="submit" class="btn-coral" style="padding:0.7rem 1.35rem;border-radius:12px;font-weight:700;font-size:0.88rem;" data-i18n="reg_submit">Simpan Pendaftaran Usaha</button>
+          <button type="button" class="btn-glass" id="regClearBtn" style="padding:0.7rem 1.15rem;border-radius:12px;font-weight:700;font-size:0.85rem;" data-i18n="reg_reset">Kosongkan Form</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tab 6: Settings (ONLY place for language toggle) -->
     <div class="surface demo-panel" id="panel-pengaturan">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.25rem;">
         <div style="max-width:520px;">
@@ -969,6 +1061,17 @@
           <button type="button" class="demo-tab" id="langBtnId" onclick="setLarisLang('id')">Bahasa Indonesia</button>
           <button type="button" class="demo-tab" id="langBtnEn" onclick="setLarisLang('en')">English</button>
         </div>
+      </div>
+
+      <div class="reg-profile-box">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+          <div>
+            <h3 style="font-size:1.05rem;" data-i18n="set_biz_title">Profil Usaha &amp; Pemilik</h3>
+            <p style="font-size:0.82rem;color:var(--ink-secondary);margin-top:0.2rem;" id="setBizStatus"></p>
+          </div>
+          <button type="button" class="btn-glass" id="setBizClearBtn" style="display:none;padding:0.5rem 0.9rem;border-radius:10px;font-size:0.78rem;font-weight:700;" data-i18n="set_biz_clear">Hapus Profil Tersimpan</button>
+        </div>
+        <div class="reg-profile-grid" id="setBizSummary"></div>
       </div>
     </div>
   </section>
@@ -1371,7 +1474,21 @@
         c4_role: 'Pemilik Usaha', c4_title: 'Laporan & Laba', c4_desc: 'Lihat omzet, HPP, laba kotor, serta menu paling naik dan paling turun dibanding sebelumnya lewat grafik yang jelas dan mudah diunduh.',
         see_demo: 'Lihat Demo →', btn_prev: '← Sebelumnya', btn_next: 'Berikutnya →',
         demo_eye: 'Coba Langsung', demo_title: 'Coba Cara Kerja Laris Sekarang', demo_sub: 'Simulasi langsung dari fitur utama Laris yang tetap jalan tanpa koneksi internet.',
-        tab_pos: 'Kasir', tab_journal: 'Jurnal SAK EMKM', tab_poster: 'Poster Promo', tab_report: 'Laporan Laba', tab_settings: 'Pengaturan',
+        tab_pos: 'Kasir', tab_journal: 'Jurnal SAK EMKM', tab_poster: 'Poster Promo', tab_report: 'Laporan Laba', tab_register: 'Daftar Usaha', tab_settings: 'Pengaturan',
+        reg_title: 'Daftar Usaha UMKM Baru', reg_sub: 'Simulasi pendaftaran profil usaha & pemilik secara lokal di browser (tanpa server luar).', reg_badge: 'Simulasi Lokal',
+        reg_sec_biz: 'Informasi Usaha / Perusahaan', reg_sec_owner: 'Informasi Pemilik Usaha',
+        reg_lbl_biz_name: 'Nama Usaha *', reg_lbl_biz_type: 'Jenis Usaha F&B', reg_lbl_biz_year: 'Tahun Berdiri', reg_lbl_biz_city: 'Kota / Kabupaten',
+        reg_lbl_biz_phone: 'Telepon Usaha', reg_lbl_biz_email: 'Email Usaha', reg_lbl_biz_nib: 'NIB / Legalitas (Opsional)', reg_lbl_biz_addr: 'Alamat Usaha',
+        reg_lbl_owner_name: 'Nama Lengkap Pemilik *', reg_lbl_owner_title: 'Jabatan', reg_lbl_owner_phone: 'Nomor WhatsApp / Telepon *', reg_lbl_owner_email: 'Email Pemilik *',
+        reg_submit: 'Simpan Pendaftaran Usaha', reg_reset: 'Kosongkan Form',
+        reg_err_biz: 'Nama usaha minimal 2 karakter.', reg_err_owner: 'Nama lengkap pemilik minimal 2 karakter.',
+        reg_err_phone: 'Nomor telepon pemilik minimal 8 digit.', reg_err_email: 'Format email pemilik belum valid.',
+        reg_toast_saved: 'Profil usaha {name} berhasil disimpan (simulasi lokal)!',
+        reg_toast_cleared: 'Profil usaha tersimpan berhasil dihapus.',
+        set_biz_title: 'Profil Usaha & Pemilik', set_biz_empty: 'Belum ada usaha terdaftar. Buka tab Daftar Usaha untuk mengisi profil UMKM kamu.',
+        set_biz_ready: 'Tersimpan lokal di browser ini.', set_biz_clear: 'Hapus Profil Tersimpan',
+        biz_types: ['Kedai Kopi & Minuman', 'Warung Makan Modern', 'Bakery & Kue', 'Katering & Snack', 'Restoran Cepat Saji'],
+        owner_titles: ['Pemilik (Owner)', 'Co-Founder', 'Direktur Utama', 'General Manager'],
         pos_catalog: 'Daftar Menu', pos_active: 'Pesanan Aktif', pos_clear: 'Kosongkan', pos_save: 'Simpan Transaksi',
         jur_title: 'Jurnal Umum Pembelian (SAK EMKM)', jur_accounts: '1101 Kas · 1103 Persediaan Bahan · 2101 Utang Usaha', jur_balanced: '✓ Seimbang',
         jur_th_date: 'Tanggal', jur_th_desc: 'Uraian & Faktur', jur_th_acc: 'Akun', jur_th_dr: 'Debit', jur_th_cr: 'Kredit',
@@ -1408,7 +1525,21 @@
         c4_role: 'Business Owner', c4_title: 'Reports & Profit', c4_desc: 'View revenue, COGS, gross profit, and top rising or dropping items compared to the previous period with clear charts.',
         see_demo: 'View Demo →', btn_prev: '← Previous', btn_next: 'Next →',
         demo_eye: 'Live Demo', demo_title: 'Try How Laris Works Right Now', demo_sub: 'Interactive simulation of core Laris features that keeps working offline.',
-        tab_pos: 'Cashier', tab_journal: 'SAK EMKM Journal', tab_poster: 'Promo Poster', tab_report: 'Profit Report', tab_settings: 'Settings',
+        tab_pos: 'Cashier', tab_journal: 'SAK EMKM Journal', tab_poster: 'Promo Poster', tab_report: 'Profit Report', tab_register: 'Register Business', tab_settings: 'Settings',
+        reg_title: 'Register New UMKM Business', reg_sub: 'Local browser simulation for registering company and owner details (no external server).', reg_badge: 'Local Simulation',
+        reg_sec_biz: 'Business / Company Information', reg_sec_owner: 'Owner Information',
+        reg_lbl_biz_name: 'Business Name *', reg_lbl_biz_type: 'F&B Business Type', reg_lbl_biz_year: 'Year Established', reg_lbl_biz_city: 'City / Regency',
+        reg_lbl_biz_phone: 'Business Phone', reg_lbl_biz_email: 'Business Email', reg_lbl_biz_nib: 'Business ID / NIB (Optional)', reg_lbl_biz_addr: 'Business Address',
+        reg_lbl_owner_name: 'Owner Full Name *', reg_lbl_owner_title: 'Role / Title', reg_lbl_owner_phone: 'WhatsApp / Phone Number *', reg_lbl_owner_email: 'Owner Email *',
+        reg_submit: 'Save Business Registration', reg_reset: 'Clear Form',
+        reg_err_biz: 'Business name must be at least 2 characters.', reg_err_owner: 'Owner full name must be at least 2 characters.',
+        reg_err_phone: 'Owner phone number must be at least 8 digits.', reg_err_email: 'Please enter a valid owner email address.',
+        reg_toast_saved: 'Business profile {name} saved (local simulation)!',
+        reg_toast_cleared: 'Saved business profile removed.',
+        set_biz_title: 'Business & Owner Profile', set_biz_empty: 'No business registered yet. Open the Register Business tab to enter your UMKM details.',
+        set_biz_ready: 'Saved locally in this browser.', set_biz_clear: 'Delete Saved Profile',
+        biz_types: ['Coffee & Beverage Shop', 'Modern Eatery', 'Bakery & Pastry', 'Catering & Snacks', 'Quick-Service Restaurant'],
+        owner_titles: ['Owner', 'Co-Founder', 'Managing Director', 'General Manager'],
         pos_catalog: 'Menu List', pos_active: 'Active Order', pos_clear: 'Clear', pos_save: 'Save Order',
         jur_title: 'Purchase Journal (SAK EMKM)', jur_accounts: '1101 Cash · 1103 Inventory · 2101 Accounts Payable', jur_balanced: '✓ Balanced',
         jur_th_date: 'Date', jur_th_desc: 'Description & Invoice', jur_th_acc: 'Account', jur_th_dr: 'Debit', jur_th_cr: 'Credit',
@@ -1470,8 +1601,113 @@
         `).join('');
       }
       renderPos();
+      if (typeof renderBizRegistrationUI === 'function') renderBizRegistrationUI();
       if (announce) showToast(dict.toast_lang);
     };
+
+    // --- Local UMKM Business Registration (stored under laris_html_business_v1) ---
+    const BIZ_KEY = 'laris_html_business_v1';
+    let savedBizProfile = null;
+    try { savedBizProfile = JSON.parse(localStorage.getItem(BIZ_KEY) || 'null'); } catch {}
+    const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const renderBizRegistrationUI = () => {
+      const dict = I18N[currentLang];
+      const btSel = document.getElementById('regBizType');
+      const otSel = document.getElementById('regOwnerTitle');
+      if (btSel) {
+        const prevIdx = btSel.selectedIndex >= 0 ? btSel.selectedIndex : 0;
+        btSel.innerHTML = dict.biz_types.map((t, i) => `<option value="${escHtml(t)}"${i === prevIdx ? ' selected' : ''}>${escHtml(t)}</option>`).join('');
+      }
+      if (otSel) {
+        const prevIdx = otSel.selectedIndex >= 0 ? otSel.selectedIndex : 0;
+        otSel.innerHTML = dict.owner_titles.map((t, i) => `<option value="${escHtml(t)}"${i === prevIdx ? ' selected' : ''}>${escHtml(t)}</option>`).join('');
+      }
+      const statusEl = document.getElementById('setBizStatus');
+      const sumEl = document.getElementById('setBizSummary');
+      const clrBtn = document.getElementById('setBizClearBtn');
+      if (!statusEl || !sumEl || !clrBtn) return;
+      if (!savedBizProfile || !savedBizProfile.name) {
+        statusEl.textContent = dict.set_biz_empty;
+        sumEl.innerHTML = '';
+        clrBtn.style.display = 'none';
+        return;
+      }
+      statusEl.textContent = dict.set_biz_ready;
+      clrBtn.style.display = 'inline-flex';
+      const rows = currentLang === 'en' ? [
+        ['Business Name', savedBizProfile.name],
+        ['Type', savedBizProfile.businessType || '-'],
+        ['City / Year', [savedBizProfile.businessCity, savedBizProfile.establishedYear].filter(Boolean).join(' · ') || '-'],
+        ['Business Phone / Email', [savedBizProfile.businessPhone, savedBizProfile.businessEmail].filter(Boolean).join(' · ') || '-'],
+        ['NIB / Legal', savedBizProfile.nibOrLegal || '-'],
+        ['Address', savedBizProfile.businessAddress || '-'],
+        ['Owner', [savedBizProfile.ownerName, savedBizProfile.ownerTitle].filter(Boolean).join(' · ') || '-'],
+        ['Owner Contact', [savedBizProfile.ownerPhone, savedBizProfile.ownerEmail].filter(Boolean).join(' · ') || '-'],
+      ] : [
+        ['Nama Usaha', savedBizProfile.name],
+        ['Jenis Usaha', savedBizProfile.businessType || '-'],
+        ['Kota / Tahun', [savedBizProfile.businessCity, savedBizProfile.establishedYear].filter(Boolean).join(' · ') || '-'],
+        ['Kontak Usaha', [savedBizProfile.businessPhone, savedBizProfile.businessEmail].filter(Boolean).join(' · ') || '-'],
+        ['NIB / Legalitas', savedBizProfile.nibOrLegal || '-'],
+        ['Alamat', savedBizProfile.businessAddress || '-'],
+        ['Pemilik', [savedBizProfile.ownerName, savedBizProfile.ownerTitle].filter(Boolean).join(' · ') || '-'],
+        ['Kontak Pemilik', [savedBizProfile.ownerPhone, savedBizProfile.ownerEmail].filter(Boolean).join(' · ') || '-'],
+      ];
+      sumEl.innerHTML = rows.map(([k, v]) => `<div class="reg-kv"><span>${escHtml(k)}</span><strong>${escHtml(v)}</strong></div>`).join('');
+    };
+    const regForm = document.getElementById('bizRegForm');
+    const regErr = document.getElementById('regErr');
+    const showRegErr = (msg) => {
+      if (!regErr) return;
+      regErr.textContent = msg;
+      regErr.style.display = msg ? 'block' : 'none';
+    };
+    if (regForm) {
+      regForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dict = I18N[currentLang];
+        const name = document.getElementById('regBizName').value.trim();
+        const ownerName = document.getElementById('regOwnerName').value.trim();
+        const ownerPhone = document.getElementById('regOwnerPhone').value.trim();
+        const ownerEmail = document.getElementById('regOwnerEmail').value.trim();
+        if (name.length < 2) { showRegErr(dict.reg_err_biz); return; }
+        if (ownerName.length < 2) { showRegErr(dict.reg_err_owner); return; }
+        if (ownerPhone.replace(/\D/g, '').length < 8) { showRegErr(dict.reg_err_phone); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) { showRegErr(dict.reg_err_email); return; }
+        showRegErr('');
+        savedBizProfile = {
+          name,
+          businessType: document.getElementById('regBizType').value,
+          establishedYear: document.getElementById('regBizYear').value.trim(),
+          businessCity: document.getElementById('regBizCity').value.trim(),
+          businessPhone: document.getElementById('regBizPhone').value.trim(),
+          businessEmail: document.getElementById('regBizEmail').value.trim(),
+          nibOrLegal: document.getElementById('regBizNib').value.trim(),
+          businessAddress: document.getElementById('regBizAddress').value.trim(),
+          ownerName,
+          ownerTitle: document.getElementById('regOwnerTitle').value,
+          ownerPhone,
+          ownerEmail,
+        };
+        try { localStorage.setItem(BIZ_KEY, JSON.stringify(savedBizProfile)); } catch {}
+        renderBizRegistrationUI();
+        showToast(dict.reg_toast_saved.replace('{name}', name));
+      });
+    }
+    const regClearBtn = document.getElementById('regClearBtn');
+    if (regClearBtn && regForm) {
+      regClearBtn.addEventListener('click', () => { regForm.reset(); showRegErr(''); renderBizRegistrationUI(); });
+    }
+    const setBizClearBtn = document.getElementById('setBizClearBtn');
+    if (setBizClearBtn) {
+      setBizClearBtn.addEventListener('click', () => {
+        savedBizProfile = null;
+        try { localStorage.removeItem(BIZ_KEY); } catch {}
+        renderBizRegistrationUI();
+        showToast(I18N[currentLang].reg_toast_cleared);
+      });
+    }
+
     window.setLarisLang = (lang) => applyLang(lang, true);
     applyLang(currentLang, false);
 
@@ -1559,7 +1795,7 @@
         return {
           id: 'w-' + r,
           sender: 'assistant',
-          text: en ? `Hi! I am your ${m.title} (offline demo simulation).\n\n${snap}\n\nTap a quick question or type freely below.` : `Halo! Saya ${m.title} (simulasi lokal tanpa koneksi luar).\n\n${snap}\n\nPilih pertanyaan cepat atau ketik bebas di bawah.`,
+          text: en ? `Hi! I am your ${m.title}${savedBizProfile && savedBizProfile.name ? ' for ' + savedBizProfile.name : ''} (offline demo simulation).\n\n${snap}\n\nTap a quick question or type freely below.` : `Halo! Saya ${m.title}${savedBizProfile && savedBizProfile.name ? ' untuk ' + savedBizProfile.name : ''} (simulasi lokal tanpa koneksi luar).\n\n${snap}\n\nPilih pertanyaan cepat atau ketik bebas di bawah.`,
           time: nowTime(),
         };
       };
@@ -1568,6 +1804,16 @@
         const en = currentLang === 'en';
         const cartCount = cart.reduce((s, it) => s + it.qty, 0);
         const cartSum = cart.reduce((s, it) => s + it.qty * it.price, 0);
+        if (q.includes('usaha') || q.includes('profil') || q.includes('pemilik') || q.includes('business') || q.includes('owner')) {
+          if (savedBizProfile && savedBizProfile.name) {
+            return en
+              ? `Registered business profile (local):\n- Business: ${savedBizProfile.name} (${savedBizProfile.businessType || '-'})\n- City: ${savedBizProfile.businessCity || '-'}\n- Owner: ${savedBizProfile.ownerName} (${savedBizProfile.ownerTitle || '-'}) · ${savedBizProfile.ownerPhone}`
+              : `Profil usaha terdaftar (lokal):\n- Usaha: ${savedBizProfile.name} (${savedBizProfile.businessType || '-'})\n- Kota: ${savedBizProfile.businessCity || '-'}\n- Pemilik: ${savedBizProfile.ownerName} (${savedBizProfile.ownerTitle || '-'}) · ${savedBizProfile.ownerPhone}`;
+          }
+          return en
+            ? 'No UMKM business profile registered yet. Open the Register Business tab to enter your company and owner details.'
+            : 'Belum ada profil usaha UMKM yang terdaftar. Buka tab Daftar Usaha untuk mengisi info usaha dan pemilik.';
+        }
         if (q.includes('keranjang') || q.includes('cart')) {
           if (cart.length === 0) return en ? 'Active cart is empty (0 items). Tap a menu card in the Cashier tab to add items.' : 'Keranjang kasir sedang kosong (0 item). Klik menu pada tab Kasir untuk menambah pesanan.';
           return (en ? `Active cart (${cartCount} items):\n` : `Isi keranjang aktif (${cartCount} item):\n`) + cart.map((i) => `- ${i.name} x${i.qty} = ${fmtRp(i.price * i.qty)}`).join('\n') + `\nTotal: ${fmtRp(cartSum)}`;

@@ -266,8 +266,9 @@ Managed by `src/lib/i18n.tsx` (React) and an inline dictionary object (in `publi
 ## 11. Local Simulation Architecture, Storage Map & Prototype Boundaries
 
 ### Zero External Account / Cloud Database Dependencies
-- **Removed**: Firebase SDK, `firebase-applet-config.json`, Google Sign-In, and Google Drive OAuth scopes/export UI have all been fully removed.
+- **Removed**: Firebase SDK, `firebase-applet-config.json`, `security_spec.md` (old Firestore rules), Google Sign-In, and Google Drive OAuth scopes/export UI have all been fully removed.
 - **Kept Local**: All business data, sessions, offline queues, language preferences, and chatbot histories live in browser `localStorage`.
+- **Project Documentation**: Root `README.md`, `DESIGN.md`, and the synced archive copy `public/assets/aistudio/design_9e085bcf.md` reflect the current local simulation build.
 
 ### Active `localStorage` Key Map
 | Key | Scope | Purpose |
@@ -280,6 +281,7 @@ Managed by `src/lib/i18n.tsx` (React) and an inline dictionary object (in `publi
 | `laris_simulated_offline_v1` | React | Manual offline simulation toggle (`'1'` / `'0'`) |
 | `laris_assistant_chat_v1_<role>` | React | Isolated role assistant history (`owner`, `logistik`, `marketing`, `kasir`; max 40 msgs each) |
 | `laris_html_chat_v1_<role>` | `laris.html` | Isolated vanilla-JS assistant history (max 30 msgs each) |
+| `laris_html_business_v1` | `laris.html` | Locally registered UMKM company & owner profile (displayed in Settings & read by chatbot) |
 
 ### Express Local Server Routes (`server.ts`)
 | Method & Path | Purpose |
@@ -293,6 +295,7 @@ Managed by `src/lib/i18n.tsx` (React) and an inline dictionary object (in `publi
 | `POST /api/svg/generate` | SVG graphic layout helper |
 | `GET /api/export/manifest` | Read-only file manifest for project export (`?includeMedia=0` omits media) |
 | `GET /api/export/zip` | Streams `laris-ui-ux-ipb.zip` via `jszip` (`?includeMedia=1` default) |
+| `GET /api/export/design-md` | Serves root `DESIGN.md` directly as a downloadable Markdown attachment |
 
 **ZIP Export Security Exclusions**: Automatically skips `node_modules`, `dist`, `.git`, `.aistudio`, `.cache`, `.env*` (except `.env.example`), `*.log`, `*.pem`, `*.key`, `*.zip`, `service-account*.json`, `.ds_store`, and `firebase-applet-config.json`.
 
@@ -315,15 +318,16 @@ Managed by `src/lib/i18n.tsx` (React) and an inline dictionary object (in `publi
 
 ## 13. Standalone Offline File Parity (`public/laris.html`)
 
-`public/laris.html` (automatically copied to `dist/laris.html`, approx. **`685 KB`**) delivers an offline single-file showcase aligned with the React application:
+`public/laris.html` (automatically copied to `dist/laris.html`, approx. **`702 KB`**) delivers an offline single-file showcase aligned with the React application:
 
 - **Visual Parity**: Deep Navy canvas (`#1C1C28`), Liquid Glass surfaces, `.btn-coral` / `.btn-glass` buttons, and `Plus Jakarta Sans` typography.
 - **Zero-Internet Assets**: All **6 raster illustrations** are embedded inline as base64 `data:image/` URIs.
-- **5 Interactive Showcase Tabs**:
+- **6 Interactive Showcase Tabs**:
   1. `Kasir` (POS Cashier)
   2. `Jurnal SAK EMKM` (Accounting Journal)
   3. `Poster Promo` (SVG Promo Poster Preview)
   4. `Laporan Laba` (Profit Report)
-  5. `Pengaturan` (Settings — houses the sole ID/EN switcher synced via `laris_lang`)
+  5. `Daftar Usaha` (UMKM New Business Registration — company & owner form saved locally in `laris_html_business_v1`)
+  6. `Pengaturan` (Settings — houses the sole ID/EN switcher synced via `laris_lang` plus saved business & owner profile summary)
 - **Vanilla-JS Motion Replicas**: Floating Pill navigation, Magnetic buttons, Spotlight cards, 3D Tilt cards, Scroll Reveal stagger, Count-Up numbers (`IntersectionObserver`), and 4-layer Parallax scroll depth.
-- **Vanilla-JS Floating Role Assistant**: Mirrors the React chatbot's bottom-right placement, warm coral `#E85D2A` / `#F4A261` accents, quick-prompt chips, free-text input, `ID`/`EN` sync, live `cart`/`MENU` awareness, numeric attention badge, and isolated per-role storage (`laris_html_chat_v1_<role>`, capped at 30 messages).
+- **Vanilla-JS Floating Role Assistant**: Mirrors the React chatbot's bottom-right placement, warm coral `#E85D2A` / `#F4A261` accents, quick-prompt chips, free-text input, `ID`/`EN` sync, live `cart`/`MENU`/registered business profile awareness, numeric attention badge, and isolated per-role storage (`laris_html_chat_v1_<role>`, capped at 30 messages).
